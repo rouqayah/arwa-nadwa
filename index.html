@@ -196,12 +196,13 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ar=n=>Number(n).toLocaleString('ar-KW');
 const G=[['عمرة بنت مسعود','السالمية'],['خديجة بنت خويلد','حولي'],['جويرية بنت الحارث','حولي'],['عاتكة بنت زيد','الجابرية'],['أم القرى','الرميثية'],['أروى بنت الحارث','الرميثية'],['فيلكا','سلوى'],['الأمة','سلوى'],['فاطمة المسباح','الشعب'],['مشرف','مشرف'],['زينب بنت علي بن أبي طالب','مشرف'],['جميلة بنت عباد','بيان'],['بيان','بيان'],['لبابة بنت الحارث','حطين'],['أسماء بنت يزيد','السلام'],['السلام','السلام'],['الرديفة','الزهراء'],['حومة','الزهراء']];
-const B=[['أنجفة','السالمية'],['جاسم الإبراهيم','الجابرية'],['خباب بن الأرت','الجابرية'],['محمد إسماعيل الغانم','الجابرية'],['عبد الرحمن الغافقي','الرميثية'],['الشهداء','الرميثية'],['محمد الشايجي','الرميثية'],['عبدالله عبداللطيف العمر','مشرف'],['النجاح','مشرف'],['عثمان عبداللطيف العثمان','بيان'],['زكريا الأنصاري','بيان'],['هشام بن أمية','حطين'],['عبدالله بن عمر بن الخطاب','حطين'],['الفضل بن العباس','السلام'],['شيخان الفارسي','السلام'],['عبدالله خلف الدحيان','الزهراء'],['ناصر سعود الصباح','السالمية'],['علي بن أبي طالب','الشعب'],['عبدالله بن كثير','سلوى']];
-const SCH=G.map(([n,a])=>({n,a,g:'بنات',k:'بنات|'+n})).concat(B.map(([n,a])=>({n,a,g:'بنين',k:'بنين|'+n})));
+const B=[['أنجفة','السالمية'],['جاسم الإبراهيم','الجابرية'],['خباب بن الأرت','الجابرية'],['محمد إسماعيل الغانم','الجابرية'],['عبد الرحمن الغافقي','الرميثية'],['الشهداء','الرميثية'],['محمد الشايجي','الرميثية'],['عبدالله عبداللطيف العمر','مشرف'],['النجاح','مشرف'],['عثمان عبداللطيف العثمان','بيان'],['زكريا الأنصاري','بيان'],['هشام بن أمية','حطين'],['عبدالله بن عمر بن الخطاب','حطين'],['الفضل بن العباس','السلام'],['شيخان الفارسي','السلام'],['عبدالله خلف الدحيان','الزهراء'],['ناصر سعود الصباح','السالمية',1],['علي بن أبي طالب','الشعب',1],['عبدالله بن كثير','سلوى',1]];
+const SCH=G.map(([n,a])=>({n,a,g:'بنات',k:'بنات|'+n})).concat(B.map(([n,a,mm])=>({n,a,g:'بنين',k:'بنين|'+n,male:!!mm})));
 const MOODS=[['متحمسة','متحمس','😍','متحمس/ة'],['مرتاحة','مرتاح','🙂','مرتاح/ة'],['عادي','عادي','😐','عادي'],['متعبة','متعب','😴','متعب/ة']];
 const ROLES=[['مديرة','مدير'],['مديرة مساعدة','مدير مساعد'],['رئيسة قسم','رئيس قسم'],['أخرى','أخرى']];
 const T={بنات:{name:'اكتبي اسمج لو سمحتي',mood:'اختاري شعورج اليوم',ph:'الاسم الثلاثي',feel:'شعوري اليوم',welc:'نورتي الندوة',m:0},
 بنين:{name:'اكتب اسمك لو سمحت',mood:'اختر شعورك اليوم',ph:'الاسم الثلاثي',feel:'شعوري اليوم',welc:'نورت الندوة',m:1}};
+const TT=o=>o.male?T['بنين']:T['بنات'];
 let S;try{S=JSON.parse($('state').textContent)}catch(e){S={title:'',records:[]}}
 S.records=S.records||[];
 let role=0,mood=-1,cur=null,gf='';
@@ -248,7 +249,7 @@ $('grids').addEventListener('click',e=>{
   const b=e.target.closest('.sch');if(!b)return;
   cur=SCH.find(s=>s.k===b.dataset.k);if(!cur)return;
   $('fSchool').textContent='مدرسة '+cur.n;$('fArea').textContent='مدارس '+cur.g+' · '+cur.a;
-  $('name').value='';$('word').value='';$('err').textContent='';role=0;mood=-1;const gi=T[cur.g].m;for(const c of $('roles').children)c.textContent=ROLES[+c.dataset.i][gi];for(const c of $('moods').children)c.querySelector('span').textContent=MOODS[+c.dataset.i][gi];pick('roles',0);pick('moods',-1);
+  $('name').value='';$('word').value='';$('err').textContent='';role=0;mood=-1;const gi=cur.male?1:0;for(const c of $('roles').children)c.textContent=ROLES[+c.dataset.i][gi];for(const c of $('moods').children)c.querySelector('span').textContent=MOODS[+c.dataset.i][gi];pick('roles',0);pick('moods',-1);
   $('go').disabled=false;$('go').textContent='تسجيل الحضور';
   $('sheet').classList.add('show');setTimeout(()=>$('name').focus(),50);
 });
@@ -257,17 +258,17 @@ $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))$('sheet').clas
 $('roles').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){role=+b.dataset.i;pick('roles',role)}});
 $('moods').addEventListener('click',e=>{const b=e.target.closest('.mood');if(b){mood=+b.dataset.i;pick('moods',mood)}});
 
-function showWelcome(w,ms){$('wName').textContent='أهلًا وسهلًا، أ. '+w.name;$('wSch').textContent='مدرسة '+w.school+' · '+T[w.g].welc;$('wNum').textContent='الحضور رقم '+ar(w.num);$('welcome').classList.add('show');setTimeout(()=>$('welcome').classList.remove('show'),ms)}
+function showWelcome(w,ms){$('wName').textContent='أهلًا وسهلًا، أ. '+w.name;$('wSch').textContent='مدرسة '+w.school+' · '+TT(w).welc;$('wNum').textContent='الحضور رقم '+ar(w.num);$('welcome').classList.add('show');setTimeout(()=>$('welcome').classList.remove('show'),ms)}
 $('welcome').addEventListener('click',()=>$('welcome').classList.remove('show'));
 
 $('frm').addEventListener('submit',async e=>{
   e.preventDefault();if(!cur)return;
   const name=$('name').value.trim(),word=$('word').value.trim().split(/\s+/)[0]||'';
-  if(!name){$('err').textContent=T[cur.g].name;return}
-  if(mood<0){$('err').textContent=T[cur.g].mood;return}
+  if(!name){$('err').textContent=TT(cur).name;return}
+  if(mood<0){$('err').textContent=TT(cur).mood;return}
   $('err').textContent='';$('go').disabled=true;$('go').textContent='جاري التسجيل…';
-  const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),key:cur.k,school:cur.n,g:cur.g,area:cur.a,name,role:ROLES[role][T[cur.g].m],mood:MOODS[mood][T[cur.g].m],word,at:new Date().toISOString()};
-  const w={name,school:cur.n,g:cur.g,num:S.records.length+1,t:Date.now()};
+  const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),key:cur.k,school:cur.n,g:cur.g,area:cur.a,name,role:ROLES[role][TT(cur).m],mood:MOODS[mood][TT(cur).m],word,at:new Date().toISOString()};
+  const w={name,school:cur.n,g:cur.g,male:cur.male,num:S.records.length+1,t:Date.now()};
   $('sheet').classList.remove('show');showWelcome(w,4500);
   try{await save(st=>{st.records.push(rec)})}
   catch(x){$('welcome').classList.remove('show');$('sheet').classList.add('show');$('go').disabled=false;$('go').textContent='تسجيل الحضور';$('err').textContent='ما انحفظ التسجيل، تأكدي إن المتصفح مو في وضع التصفح الخاص'}
