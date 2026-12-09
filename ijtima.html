@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سجل حضور الاجتماع</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: formal, ceremonial — matches the meeting invitation (white marble, black plaques, gold trim)
+   IDEA: an official guest book framed like the poster: double border, gold rules with a diamond ornament
+   PICTURE: the grid of school plaques itself; each one turns gold with a check when its school arrives
+   COLOUR and TYPE: white ground, gold #b08d57, beige #efe6d6, charcoal ink; Cairo for titles, Calibri/Tajawal body
+   LAYOUT: poster header, then the plaque grid; tap a plaque → short sign-in card; organiser view with stats */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121110);--paper:light-dark(#faf8f4,#191715);--ink:light-dark(#151412,#f3ecdf);--black:#141311;
+--mute:light-dark(#6b6357,#b3a894);--gold:light-dark(#c39a48,#d9b46a);--gold2:light-dark(#8f6b25,#ecc983);
+--beige:light-dark(#f6efe1,#2a2520);--beige2:light-dark(#ecdfc4,#3a332b);--line:light-dark(#e6dccb,#3a332b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Calibri,"Tajawal",system-ui,sans-serif;overflow-x:clip}
+.frame{margin:10px;border:3px solid var(--gold);outline:1px solid var(--gold);outline-offset:-8px;border-radius:14px;min-height:calc(100vh - 20px);padding:clamp(18px,3vw,36px) clamp(14px,4vw,48px) 40px;background:var(--paper)}
+h1,h2,h3,.cairo{font-family:"Cairo",Calibri,sans-serif}
+.top{text-align:center}
+
+.org{margin:0;font-weight:700;font-family:"Cairo",sans-serif;font-size:clamp(15px,2vw,19px);line-height:1.6}
+.rule{display:flex;align-items:center;gap:10px;justify-content:center;margin:12px auto;max-width:520px;color:var(--gold)}
+.rule::before,.rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.rule svg{width:44px;height:14px;flex:none}
+.plaque{display:inline-block;background:linear-gradient(180deg,#2a2825,#0c0b0a);color:#e9c77e;border:2px solid var(--gold);border-radius:16px;padding:6px clamp(22px,5vw,48px);box-shadow:inset 0 0 0 4px #141311,inset 0 0 0 5px var(--gold),0 8px 20px rgba(0,0,0,.25)}
+.sub1{margin:10px 0 0;font-family:"Cairo",sans-serif;font-weight:800;font-size:clamp(19px,3vw,28px);line-height:1.35}
+.when{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-top:10px;font-weight:700;font-size:15px}
+.plaque h1{margin:0;font-size:clamp(28px,5vw,46px);line-height:1.3;font-weight:800}
+.pill{display:inline-block;margin-top:12px;border:2px solid var(--gold);border-radius:14px;padding:6px 22px;font-family:"Cairo",sans-serif;font-weight:800;font-size:clamp(16px,2.4vw,21px);background:linear-gradient(180deg,var(--bg),var(--beige))}
+.people{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;margin-top:12px;font-size:15px;color:var(--mute)}
+.people b{color:var(--ink);font-family:"Cairo",sans-serif}
+nav{display:flex;justify-content:center;gap:8px;margin:18px 0 6px}
+nav a{text-decoration:none;color:var(--ink);padding:8px 18px;border-radius:999px;border:1px solid var(--gold);font-size:15px;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+nav a.on{background:var(--black);color:#e9c77e;border-color:var(--black)}
+main{max-width:1120px;margin:0 auto}
+.head2{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;justify-content:space-between;margin:18px 0 12px}
+.head2 h2{margin:0;font-size:clamp(24px,3.4vw,32px);line-height:1.2}
+.head2 p{margin:0;color:var(--mute)}
+.count{font-family:"Cairo",sans-serif;font-weight:800;color:var(--gold2);font-size:18px;white-space:nowrap}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+input[type=text]{font:inherit;font-size:17px;padding:11px 16px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);width:100%}
+#q{flex:1 1 240px;width:auto}
+.tab{font:inherit;font-weight:700;font-size:16px;min-height:46px;padding:6px 18px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tab.on{border-color:var(--gold);background:var(--beige)}
+input:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.grp{margin:16px 0 8px;font-size:19px;color:var(--gold2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.sch{font:inherit;position:relative;text-align:center;padding:16px 10px 12px;border-radius:16px;border:2px solid var(--gold);background:linear-gradient(180deg,var(--bg),var(--beige));color:var(--ink);cursor:pointer;min-height:86px;display:flex;flex-direction:column;justify-content:center;gap:2px;transition:transform .15s}
+.sch:hover{transform:translateY(-2px)}
+.sch b{font-family:"Cairo",sans-serif;font-size:17px;line-height:1.35}
+.sch small{color:var(--mute);font-size:13px}
+.sch.done{background:linear-gradient(180deg,#2a2825,#0c0b0a);color:#e9c77e;border-color:var(--gold)}
+.sch.done small{color:#d9c39a}
+.sch .ck{position:absolute;top:6px;left:8px;width:24px;height:24px;border-radius:50%;background:#fff;color:#141311;background:#e9c77e;font-size:14px;line-height:24px;font-weight:800;display:none}
+.sch.done .ck{display:block}
+.empty{color:var(--mute);text-align:center;padding:22px}
+.sheet{position:fixed;inset:0;background:rgba(20,18,15,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:4}
+.sheet.show{display:flex}
+.card{background:var(--paper);border:2px solid var(--gold);border-radius:20px;box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 6px var(--gold),0 24px 60px rgba(0,0,0,.3);padding:clamp(20px,4vw,34px);width:min(560px,100%);max-height:calc(100vh - 28px);overflow:auto}
+.card h3{margin:0;font-size:clamp(22px,4vw,30px);text-align:center;line-height:1.3}
+.card .where{text-align:center;color:var(--mute);margin:0 0 6px}
+.lbl{display:block;font-weight:700;margin:16px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:16px;min-height:46px;padding:6px 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip.on{border-color:var(--black);background:var(--black);color:#e9c77e}
+.moods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mood{font:inherit;display:flex;flex-direction:column;align-items:center;padding:10px 4px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.mood b{font-size:32px;line-height:1.15;font-weight:400}.mood span{font-size:14px}
+.mood.on{border-color:var(--gold);background:var(--beige)}
+.row{display:flex;gap:10px;margin-top:22px}
+.go{flex:1;font:inherit;font-family:"Cairo",sans-serif;font-size:20px;font-weight:800;min-height:58px;border:0;border-radius:14px;background:linear-gradient(180deg,#c6a46d,#9c7a45);color:#fff;cursor:pointer}
+.go:disabled{opacity:.5;cursor:not-allowed}
+.back{font:inherit;font-weight:700;min-height:58px;padding:0 18px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.err{color:#b3412b;min-height:1.3em;margin:10px 0 0;font-weight:700;text-align:center}
+#welcome{position:fixed;inset:0;display:none;place-items:center;background:var(--paper);text-align:center;padding:24px;z-index:6}
+#welcome.show{display:grid}
+#welcome .big{font-family:"Cairo",sans-serif;font-size:clamp(32px,7vw,58px);font-weight:800;line-height:1.2}
+#welcome .num{display:inline-block;margin-top:16px}
+.note{font-size:13px;color:var(--mute);text-align:center;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.box{border:2px solid var(--gold);border-radius:16px;padding:18px 20px;background:var(--bg)}
+.box h3{margin:0 0 10px;font-size:19px}
+.k{margin:0;color:var(--mute);font-size:15px}
+.v{font-family:"Cairo",sans-serif;font-size:46px;font-weight:800;line-height:1.1;color:var(--gold2)}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2.2em;gap:8px;align-items:center;font-size:15px;margin:6px 0}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--gold)}
+.bar em{font-style:normal;text-align:left}
+.sec{margin-top:14px}
+.cloud{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:center}
+.cloud span{font-family:"Cairo",sans-serif;font-weight:800;line-height:1.25;color:var(--gold2)}
+.cloud span:nth-child(2n){color:var(--ink)}
+.miss{display:flex;flex-wrap:wrap;gap:6px}
+.miss span{font-size:14px;border:1px dashed var(--gold);border-radius:10px;padding:3px 10px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.btn{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:6px 16px;border-radius:12px;border:2px solid var(--gold);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.p{background:var(--black);color:#e9c77e;border-color:var(--black)}
+.msg{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{color:var(--mute);white-space:nowrap}
+td.t{white-space:nowrap}
+.x{font:inherit;border:0;background:none;color:var(--mute);cursor:pointer;min-width:44px;min-height:40px}
+[hidden]{display:none!important}
+@media(max-width:600px){.frame{margin:4px;outline-offset:-6px}.moods{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sch b{font-size:15px}}
+@media(prefers-reduced-motion:no-preference){#welcome.show .big{animation:pop .5s ease-out}@keyframes pop{from{transform:scale(.92);opacity:0}}}
+@media(prefers-reduced-motion:reduce){.sch{transition:none}}
+</style>
+<script id="state" type="application/json">{"title":"الاستعداد لامتحانات نهاية الفترة الدراسية الأولى ٢٠٢٦ / ٢٠٢٧","records":[]}</script>
+</head>
+<body>
+<div class="frame">
+<header class="top">
+  <p class="org">وزارة التربية · منطقة حولي التعليمية<br>مدرسة أروى بنت الحارث الابتدائية للبنات</p>
+  <div class="rule"><svg viewBox="0 0 44 14" aria-hidden="true"><path d="M2 7h12M30 7h12" stroke="currentColor"/><path d="M22 1l6 6-6 6-6-6z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="22" cy="7" r="1.8" fill="currentColor"/></svg></div>
+  <div class="plaque"><h1>اجتماع مديري ومديرات المرحلة الابتدائية</h1></div><br>
+  <div class="pill" id="ttl">الاستعداد لامتحانات نهاية الفترة الدراسية الأولى ٢٠٢٦ / ٢٠٢٧</div>
+  <div class="people"><span>تحت رعاية مراقب المرحلة الابتدائية بالتكليف: <b>أ. نوير الضميني</b></span></div>
+  <nav><a href="#" id="nk">تسجيل الحضور</a><a href="#records" id="nr">السجل والنتائج</a></nav>
+</header>
+
+<main>
+<section id="vKiosk">
+  <div class="head2"><div><h2>حيّاكم الله</h2><p>اضغطوا على اسم مدرستكم لتسجيل الحضور</p></div><span class="count" id="cnt"></span></div>
+  <div class="filters">
+    <input type="text" id="q" placeholder="ابحثوا عن اسم المدرسة…" autocomplete="off">
+    <button class="tab on" type="button" data-g="">الكل</button>
+    <button class="tab" type="button" data-g="بنات">مدارس البنات</button>
+    <button class="tab" type="button" data-g="بنين">مدارس البنين</button>
+  </div>
+  <div id="grids"></div>
+  
+</section>
+
+<section id="vRec" hidden>
+  <div class="head2"><div><h2>السجل والنتائج</h2><p>التسجيلات محفوظة على هذا الجهاز، نزّلي الكشف بعد الاجتماع</p></div></div>
+  <div class="stats">
+    <div class="box"><p class="k">عدد الحضور</p><div class="v" id="sTotal">٠</div><p class="k" id="sSch"></p></div>
+    <div class="box"><h3>شعور الحضور</h3><div id="sMood"></div></div>
+  </div>
+  <div class="box sec"><h3>توقعات الحضور من الاجتماع</h3><div class="cloud" id="cloud"></div></div>
+  <div class="box sec"><h3>مدارس لم تسجّل بعد</h3><div class="miss" id="miss"></div></div>
+  <div class="box sec">
+    <h3>كشف الحضور</h3>
+    <div class="tools"><button class="btn p" id="dl" type="button">تنزيل ملف Excel ‏(CSV)</button><button class="btn" id="cp" type="button">نسخ الكشف</button><button class="btn" id="wipe" type="button">مسح كل التسجيلات</button><span class="msg" id="toolMsg"></span></div>
+    <div class="scroll"><table><thead><tr><th>م</th><th>المدرسة</th><th>المنطقة</th><th>الاسم</th><th>الصفة</th><th>الشعور</th><th>التوقع</th><th>الوقت</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+  </div>
+  <div class="box sec">
+    <h3>عنوان الاجتماع</h3>
+    <div class="tools"><input type="text" id="setTitle" maxlength="80" style="flex:1 1 260px;width:auto"><button class="btn p" id="saveSet" type="button">حفظ</button><span class="msg" id="setMsg"></span></div>
+  </div>
+</section>
+</main>
+</div>
+
+<div class="sheet" id="sheet">
+  <form class="card" id="frm" autocomplete="off">
+    <p class="where" id="fArea"></p>
+    <h3 id="fSchool"></h3>
+    <div class="rule"><svg viewBox="0 0 44 14" aria-hidden="true"><path d="M2 7h12M30 7h12" stroke="currentColor"/><path d="M22 1l6 6-6 6-6-6z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="22" cy="7" r="1.8" fill="currentColor"/></svg></div>
+    <label class="lbl" for="name">الاسم</label>
+    <input type="text" id="name" maxlength="60" placeholder="الاسم الثلاثي">
+    <span class="lbl">الصفة</span>
+    <div class="chips" id="roles">
+      <button type="button" class="chip on" data-i="0"></button>
+      <button type="button" class="chip" data-i="1"></button>
+      <button type="button" class="chip" data-i="2"></button>
+      <button type="button" class="chip" data-i="3"></button>
+    </div>
+    <span class="lbl">شعوري اليوم</span>
+    <div class="moods" id="moods">
+      <button type="button" class="mood" data-i="0"><b>😍</b><span></span></button>
+      <button type="button" class="mood" data-i="1"><b>🙂</b><span></span></button>
+      <button type="button" class="mood" data-i="2"><b>😐</b><span></span></button>
+      <button type="button" class="mood" data-i="3"><b>😴</b><span></span></button>
+    </div>
+    <label class="lbl" for="word">كلمة وحدة أتوقعها من الاجتماع</label>
+    <input type="text" id="word" maxlength="24" placeholder="مثال: تنظيم، وضوح، تعاون">
+    <p class="err" id="err" role="alert"></p>
+    <div class="row"><button class="back" type="button" id="cancel">رجوع</button><button class="go" id="go" type="submit">تسجيل الحضور</button></div>
+  </form>
+</div>
+
+<div id="welcome" aria-live="polite"><div>
+  <div class="rule"><svg viewBox="0 0 44 14" aria-hidden="true"><path d="M2 7h12M30 7h12" stroke="currentColor"/><path d="M22 1l6 6-6 6-6-6z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="22" cy="7" r="1.8" fill="currentColor"/></svg></div>
+  <div class="big" id="wName"></div>
+  <p style="font-size:20px;margin:8px 0 0;color:var(--mute)" id="wSch"></p>
+  <span class="pill num" id="wNum"></span>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ar=n=>Number(n).toLocaleString('ar-KW');
+const G=[['عمرة بنت مسعود','السالمية'],['خديجة بنت خويلد','حولي'],['جويرية بنت الحارث','حولي'],['عاتكة بنت زيد','الجابرية'],['أم القرى','الرميثية'],['أروى بنت الحارث','الرميثية'],['فيلكا','سلوى'],['الأمة','سلوى'],['فاطمة المسباح','الشعب'],['مشرف','مشرف'],['زينب بنت علي بن أبي طالب','مشرف'],['جميلة بنت عباد','بيان'],['بيان','بيان'],['لبابة بنت الحارث','حطين'],['أسماء بنت يزيد','السلام'],['السلام','السلام'],['الرديفة','الزهراء'],['حومة','الزهراء']];
+const B=[['أنجفة','السالمية'],['جاسم الإبراهيم','الجابرية'],['خباب بن الأرت','الجابرية'],['محمد إسماعيل الغانم','الجابرية'],['عبد الرحمن الغافقي','الرميثية'],['الشهداء','الرميثية'],['محمد الشايجي','الرميثية'],['عبدالله عبداللطيف العمر','مشرف'],['النجاح','مشرف'],['عثمان عبداللطيف العثمان','بيان'],['زكريا الأنصاري','بيان'],['هشام بن أمية','حطين'],['عبدالله بن عمر بن الخطاب','حطين'],['الفضل بن العباس','السلام'],['شيخان الفارسي','السلام'],['عبدالله خلف الدحيان','الزهراء'],['ناصر سعود الصباح','السالمية',1],['علي بن أبي طالب','الشعب',1],['عبدالله بن كثير','سلوى',1]];
+const SCH=G.map(([n,a])=>({n,a,g:'بنات',k:'بنات|'+n})).concat(B.map(([n,a,mm])=>({n,a,g:'بنين',k:'بنين|'+n,male:!!mm})));
+const MOODS=[['متحمسة','متحمس','😍','متحمس/ة'],['مرتاحة','مرتاح','🙂','مرتاح/ة'],['عادي','عادي','😐','عادي'],['متعبة','متعب','😴','متعب/ة']];
+const ROLES=[['مديرة','مدير'],['مديرة مساعدة','مدير مساعد'],['رئيسة قسم','رئيس قسم'],['أخرى','أخرى']];
+const T={بنات:{name:'اكتبي اسمج لو سمحتي',mood:'اختاري شعورج اليوم',ph:'الاسم الثلاثي',feel:'شعوري اليوم',welc:'نورتي الاجتماع',m:0},
+بنين:{name:'اكتب اسمك لو سمحت',mood:'اختر شعورك اليوم',ph:'الاسم الثلاثي',feel:'شعوري اليوم',welc:'نورت الاجتماع',m:1}};
+const TT=o=>o.male?T['بنين']:T['بنات'];
+let S;try{S=JSON.parse($('state').textContent)}catch(e){S={title:'',records:[]}}
+S.records=S.records||[];
+let role=0,mood=-1,cur=null,gf='';
+
+const KEY='arwa-ijtima2-attendance-v1';
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.records){S=d}}catch(e){}S.records=S.records||[]}
+async function save(mut){mut(S);localStorage.setItem(KEY,JSON.stringify(S));render()}
+const tm=iso=>{try{return new Date(iso).toLocaleTimeString('ar-KW',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kuwait'})}catch(e){return ''}};
+const doneSet=()=>new Set(S.records.map(r=>r.key));
+
+function renderGrid(){
+  const q=$('q').value.trim(),done=doneSet();
+  const html=['بنات','بنين'].filter(g=>!gf||gf===g).map(g=>{
+    const list=SCH.filter(s=>s.g===g&&(!q||s.n.includes(q)||s.a.includes(q)));
+    if(!list.length)return '';
+    return '<h3 class="grp">مدارس '+g+'</h3><div class="grid">'+list.map(s=>'<button type="button" class="sch'+(done.has(s.k)?' done':'')+'" data-k="'+esc(s.k)+'"><span class="ck">✓</span><b>'+esc(s.n)+'</b><small>'+esc(s.a)+(done.has(s.k)?' · تم التسجيل':'')+'</small></button>').join('')+'</div>';
+  }).join('');
+  $('grids').innerHTML=html||'<p class="empty">ما لقيت مدرسة بهذا الاسم</p>';
+}
+function render(){
+  $('ttl').textContent=S.title||'الاستعداد لامتحانات نهاية الفترة الدراسية الأولى ٢٠٢٦ / ٢٠٢٧';
+  const done=doneSet();
+  $('cnt').textContent='سجّلت '+ar(done.size)+' من '+ar(SCH.length)+' مدرسة';
+  renderGrid();
+  $('sTotal').textContent=ar(S.records.length);
+  $('sSch').textContent='من '+ar(done.size)+' مدرسة من أصل '+ar(SCH.length);
+  const tot=S.records.length||1;
+  $('sMood').innerHTML=MOODS.map(([f,m,e,lb])=>{const c=S.records.filter(r=>r.mood===f||r.mood===m).length;return '<div class="bar"><span>'+e+' '+lb+'</span><i style="width:'+(c?Math.max(4,c/tot*100):0)+'%"></i><em>'+ar(c)+'</em></div>'}).join('');
+  const f={};S.records.forEach(r=>{const w=(r.word||'').trim();if(w)f[w]=(f[w]||0)+1});
+  const ws=Object.entries(f).sort((a,b)=>b[1]-a[1]),mx=ws.length?ws[0][1]:1;
+  $('cloud').innerHTML=ws.length?ws.map(([w,c])=>'<span style="font-size:'+(18+Math.round(c/mx*30))+'px">'+esc(w)+'</span>').join(''):'<p class="empty">بتظهر الكلمات هني أول ما يبدأ التسجيل</p>';
+  const miss=SCH.filter(s=>!done.has(s.k));
+  $('miss').innerHTML=miss.length?miss.map(s=>'<span>'+esc(s.n)+' ('+s.g+')</span>').join(''):'<p class="empty">سجّلت كل المدارس</p>';
+  $('tb').innerHTML=S.records.length?S.records.map((r,i)=>'<tr><td>'+ar(i+1)+'</td><td>'+esc(r.school)+' <small>('+esc(r.g)+')</small></td><td>'+esc(r.area)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.role)+'</td><td>'+esc(r.mood)+'</td><td>'+esc(r.word)+'</td><td class="t">'+esc(tm(r.at))+'</td><td><button class="x" type="button" data-id="'+esc(r.id)+'" aria-label="حذف">✕</button></td></tr>').join(''):'<tr><td colspan="9" class="empty">ما في تسجيلات للحين</td></tr>';
+  $('setTitle').value=S.title||'';
+}
+function route(){const rec=location.hash==='#records';$('vKiosk').hidden=rec;$('vRec').hidden=!rec;$('nk').classList.toggle('on',!rec);$('nr').classList.toggle('on',rec)}
+addEventListener('hashchange',route);
+
+$('q').addEventListener('input',renderGrid);
+document.querySelector('.filters').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;gf=b.dataset.g;for(const t of document.querySelectorAll('.tab'))t.classList.toggle('on',t===b);renderGrid()});
+function pick(group,v){for(const c of $(group).children)c.classList.toggle('on',+c.dataset.i===v)}
+$('grids').addEventListener('click',e=>{
+  const b=e.target.closest('.sch');if(!b)return;
+  cur=SCH.find(s=>s.k===b.dataset.k);if(!cur)return;
+  $('fSchool').textContent='مدرسة '+cur.n;$('fArea').textContent='مدارس '+cur.g+' · '+cur.a;
+  $('name').value='';$('word').value='';$('err').textContent='';role=0;mood=-1;const gi=cur.male?1:0;for(const c of $('roles').children)c.textContent=ROLES[+c.dataset.i][gi];for(const c of $('moods').children)c.querySelector('span').textContent=MOODS[+c.dataset.i][gi];pick('roles',0);pick('moods',-1);
+  $('go').disabled=false;$('go').textContent='تسجيل الحضور';
+  $('sheet').classList.add('show');setTimeout(()=>$('name').focus(),50);
+});
+$('cancel').addEventListener('click',()=>$('sheet').classList.remove('show'));
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))$('sheet').classList.remove('show')});
+$('roles').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){role=+b.dataset.i;pick('roles',role)}});
+$('moods').addEventListener('click',e=>{const b=e.target.closest('.mood');if(b){mood=+b.dataset.i;pick('moods',mood)}});
+
+function showWelcome(w,ms){$('wName').textContent='أهلًا وسهلًا، أ. '+w.name;$('wSch').textContent='مدرسة '+w.school+' · '+TT(w).welc;$('wNum').textContent='الحضور رقم '+ar(w.num);$('welcome').classList.add('show');setTimeout(()=>$('welcome').classList.remove('show'),ms)}
+$('welcome').addEventListener('click',()=>$('welcome').classList.remove('show'));
+
+$('frm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!cur)return;
+  const name=$('name').value.trim(),word=$('word').value.trim().split(/\s+/)[0]||'';
+  if(!name){$('err').textContent=TT(cur).name;return}
+  if(mood<0){$('err').textContent=TT(cur).mood;return}
+  $('err').textContent='';$('go').disabled=true;$('go').textContent='جاري التسجيل…';
+  const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),key:cur.k,school:cur.n,g:cur.g,area:cur.a,name,role:ROLES[role][TT(cur).m],mood:MOODS[mood][TT(cur).m],word,at:new Date().toISOString()};
+  const w={name,school:cur.n,g:cur.g,male:cur.male,num:S.records.length+1,t:Date.now()};
+  $('sheet').classList.remove('show');showWelcome(w,4500);
+  try{await save(st=>{st.records.push(rec)})}
+  catch(x){$('welcome').classList.remove('show');$('sheet').classList.add('show');$('go').disabled=false;$('go').textContent='تسجيل الحضور';$('err').textContent='ما انحفظ التسجيل، تأكدي إن المتصفح مو في وضع التصفح الخاص'}
+});
+
+$('tb').addEventListener('click',async e=>{
+  const b=e.target.closest('.x');if(!b)return;
+  if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='تأكيد؟';setTimeout(()=>{b.dataset.c='';b.textContent='✕'},3000);return}
+  const id=b.dataset.id;b.disabled=true;
+  try{await save(st=>{st.records=st.records.filter(r=>r.id!==id)})}catch(x){b.disabled=false;$('toolMsg').textContent='ما انحذف، حاولي مرة ثانية'}
+});
+$('saveSet').addEventListener('click',async()=>{
+  const title=$('setTitle').value.trim();$('setMsg').textContent='جاري الحفظ…';
+  try{await save(st=>{st.title=title});$('setMsg').textContent='تم الحفظ'}catch(x){$('setMsg').textContent='ما انحفظ'}
+});
+function rows(){return [['م','المدرسة','بنين/بنات','المنطقة','الاسم','الصفة','الشعور','التوقع','الوقت']].concat(S.records.map((r,i)=>[i+1,r.school,r.g,r.area,r.name,r.role,r.mood,r.word,tm(r.at)]))}
+$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(rows().map(r=>r.join('\t')).join('\n'));$('toolMsg').textContent='انسخ الكشف، الصقيه في Excel'}catch(x){$('toolMsg').textContent='ما قدرت أنسخ'}});
+$('dl').addEventListener('click',()=>{
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const csv='\ufeff'+rows().map(r=>r.map(q).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='كشف-حضور-الاجتماع.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$('toolMsg').textContent='تم التنزيل'
+});
+$('wipe').addEventListener('click',async()=>{const b=$('wipe');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='متأكدة؟ اضغطي مرة ثانية للمسح';setTimeout(()=>{b.dataset.c='';b.textContent='مسح كل التسجيلات'},4000);return}
+  await save(st=>{st.records=[]});b.dataset.c='';b.textContent='مسح كل التسجيلات';$('toolMsg').textContent='انمسح السجل'});
+load();render();route();
+}
+</script>
+</body>
+</html>
